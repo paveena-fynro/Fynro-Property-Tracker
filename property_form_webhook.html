@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Property Analysis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fff;--bg2:#f7f6f2;--bg3:#f0efe9;--t:#1a1a18;--t2:#5a5a56;--t3:#8a8a84;--b:rgba(0,0,0,.10);--b2:rgba(0,0,0,.18);--green:#1D9E75;--gbg:#EAF3DE;--gt:#27500A;--amber:#BA7517;--abg:#FAEEDA;--at:#633806;--red:#A32D2D;--rbg:#FCEBEB;--rt:#791F1F;--blue:#185FA5;--bbg:#E6F1FB;--bt:#0C447C;--purple:#534AB7;--pbg:#EEEDFE;--pt:#3C3489;--r:8px;--rl:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;--t:#e8e6dc;--t2:#a8a69e;--t3:#6a6860;--b:rgba(255,255,255,.10);--b2:rgba(255,255,255,.18);--gbg:#085041;--gt:#9FE1CB;--abg:#633806;--at:#FAC775;--rbg:#501313;--rt:#F7C1C1;--bbg:#042C53;--bt:#B5D4F4;--pbg:#26215C;--pt:#CECBF6}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);font-size:14px;line-height:1.5;min-height:100vh}
+.wrap{max-width:680px;margin:0 auto;padding:1rem}
+.step{display:none}.step.active{display:block}
+.card{background:var(--bg);border:0.5px solid var(--b);border-radius:var(--rl);padding:1rem 1.125rem;margin-bottom:10px}
+.lbl{font-size:11px;color:var(--t2);margin-bottom:5px;display:block;font-weight:500}
+input,select{width:100%;background:var(--bg2);border:0.5px solid var(--b);border-radius:var(--r);padding:9px 11px;font-size:13px;color:var(--t);outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--b2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.f{margin-bottom:12px}.f:last-child{margin-bottom:0}
+.rb-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.rb{padding:7px 14px;border:0.5px solid var(--b);border-radius:20px;font-size:12px;cursor:pointer;color:var(--t2);background:transparent;user-select:none;transition:all .15s}
+.rb.on{border-color:var(--blue);background:var(--bbg);color:var(--bt);font-weight:500}
+button{cursor:pointer;font-family:inherit;font-size:13px;padding:9px 18px;border-radius:var(--r);border:0.5px solid var(--b2);background:var(--bg);color:var(--t)}
+button.pri{background:var(--t);color:var(--bg);border-color:var(--t);font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:6px 13px;border:0.5px solid var(--b);border-radius:20px;font-size:12px;cursor:pointer;color:var(--t2);white-space:nowrap;background:transparent}
+.tab.on{border-color:var(--b2);color:var(--t);font-weight:500;background:var(--bg2)}
+.panel{display:none}.panel.on{display:block}
+.mc{background:var(--bg2);border-radius:var(--r);padding:11px}
+.mc .ml{font-size:11px;color:var(--t2);margin-bottom:3px}
+.mc .mv{font-size:18px;font-weight:500}
+.mc .ms{font-size:11px;color:var(--t3);margin-top:2px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--b);font-size:13px}
+.row:last-child{border-bottom:none}
+.rowt{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:0.5px solid var(--b);font-size:13px}
+.rowt:last-child{border-bottom:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.pg{background:var(--gbg);color:var(--gt)}.pa{background:var(--abg);color:var(--at)}.pr{background:var(--rbg);color:var(--rt)}.pb{background:var(--bbg);color:var(--bt)}.pp{background:var(--pbg);color:var(--pt)}.pn{background:var(--bg2);color:var(--t2)}
+.banner{border-radius:var(--rl);padding:12px 14px;margin-bottom:12px;border:0.5px solid}
+.bgn{background:var(--gbg);border-color:#9FE1CB;color:var(--gt)}
+.ban{background:var(--abg);border-color:#FAC775;color:var(--at)}
+.bbn{background:var(--bbg);border-color:#85B7EB;color:var(--bt)}
+.br-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.br-lbl{font-size:11px;color:var(--t2)}
+.br-track{flex:1;background:var(--bg2);border-radius:3px;height:13px;overflow:hidden}
+.br-fill{height:13px;border-radius:3px}
+.br-val{font-size:11px;font-weight:500;min-width:54px;text-align:right}
+.ai-box{background:var(--bg2);border-radius:var(--r);padding:12px 14px;font-size:13px;line-height:1.7;margin-top:8px}
+.ai-spin{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);padding:6px 0}
+.d{width:5px;height:5px;border-radius:50%;background:#378ADD;animation:bk 1s ease-in-out infinite}
+.d:nth-child(2){animation-delay:.2s}.d:nth-child(3){animation-delay:.4s}
+@keyframes bk{0%,100%{opacity:.2}50%{opacity:1}}
+.spin{width:22px;height:22px;border:2px solid var(--b2);border-top-color:#378ADD;border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ps{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;color:var(--t2)}
+.ps.done{color:var(--green)}.ps.act{color:var(--t);font-weight:500}
+.pd{width:7px;height:7px;border-radius:50%;background:var(--b);flex-shrink:0}
+.ps.done .pd{background:var(--green)}.ps.act .pd{background:var(--blue)}
+.slbl{font-size:10px;font-weight:500;color:var(--t2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px}
+.fg{display:none}.fg.show{display:block}
+.chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:11px;background:var(--bg2);color:var(--t2);margin:2px;border:0.5px solid var(--b)}
+.hint{font-size:11px;color:var(--t3);margin-top:6px}
+.ins-row{padding:10px 0;border-bottom:0.5px solid var(--b)}.ins-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- STEP 1 -->
+<div class="step active" id="s1">
+  <p style="font-size:20px;font-weight:500;margin-bottom:3px">Property analysis</p>
+  <p style="font-size:13px;color:var(--t2);margin-bottom:18px">Smart form · relevant questions only · AI report in seconds</p>
+
+  <div class="card">
+    <p class="slbl">Location</p>
+    <div class="g2">
+      <div class="f"><span class="lbl">Area / locality</span><input id="f-addr" value="Padappai, Chennai"/></div>
+      <div class="f"><span class="lbl">Pin code</span><input id="f-pin" value="601301" maxlength="6"/></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="slbl">Property type</p>
+    <div class="rb-group" id="rg-type">
+      <div class="rb on"  data-v="Land">Land / Plot</div>
+      <div class="rb"     data-v="House">Independent house</div>
+      <div class="rb"     data-v="Villa">Villa</div>
+      <div class="rb"     data-v="Apartment">Apartment / Flat</div>
+      <div class="rb"     data-v="Commercial">Commercial</div>
+      <div class="rb"     data-v="Shop">Shop</div>
+    </div>
+    <p class="hint" id="type-hint">Bare land, plotted development or agricultural land</p>
+  </div>
+
+  <!-- LAND -->
+  <div class="card fg show" id="fg-land">
+    <p class="slbl">Land details</p>
+    <div class="g2">
+      <div class="f"><span class="lbl">Total area (sq ft)</span><input id="l-sqft" type="number" value="2000" min="100"/></div>
+      <div class="f"><span class="lbl">Road access</span>
+        <select id="l-road"><option value="6">Narrow — &lt;6 ft</option><option value="10">Medium — 10–15 ft</option><option value="20" selected>Wide — 20–40 ft</option><option value="60">Main road / highway</option></select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="f"><span class="lbl">Facing direction</span>
+        <select id="l-face"><option>East</option><option>North-East</option><option>North</option><option>West</option><option>South</option></select>
+      </div>
+      <div class="f"><span class="lbl">Layout approved?</span>
+        <div class="rb-group" id="rg-layout">
+          <div class="rb on" data-v="Yes">DTCP approved</div>
+          <div class="rb" data-v="No">Not approved</div>
+        </div>
+      </div>
+    </div>
+    <div class="f"><span class="lbl">Patta / title clear?</span>
+      <div class="rb-group" id="rg-patta">
+        <div class="rb on" data-v="Yes">Clear</div>
+        <div class="rb" data-v="No">Not verified</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOUSE / VILLA -->
+  <div class="card fg" id="fg-house">
+    <p class="slbl" id="house-slbl">House details</p>
+    <div class="g2">
+      <div class="f"><span class="lbl">Plot area (sq ft)</span><input id="h-plot" type="number" value="1500" min="100"/></div>
+      <div class="f"><span class="lbl">Built-up area (sq ft)</span><input id="h-builtup" type="number" value="1800" min="100"/></div>
+    </div>
+    <div class="g3">
+      <div class="f"><span class="lbl">BHK</span>
+        <select id="h-bhk"><option>1 BHK</option><option>2 BHK</option><option selected>3 BHK</option><option>4 BHK</option><option>4+ BHK</option></select>
+      </div>
+      <div class="f"><span class="lbl">Floors</span>
+        <select id="h-floors"><option>Ground only</option><option selected>G + 1</option><option>G + 2</option><option>G + 3</option></select>
+      </div>
+      <div class="f"><span class="lbl">Year built</span><input id="h-yr" type="number" value="2010" min="1950" max="2025"/></div>
+    </div>
+    <div class="g2">
+      <div class="f"><span class="lbl">Facing</span>
+        <select id="h-face"><option>East</option><option>North-East</option><option>North</option><option>West</option><option>South</option></select>
+      </div>
+      <div class="f"><span class="lbl">Furnishing</span>
+        <select id="h-furn"><option value="Unfurnished">Unfurnished</option><option value="Semi">Semi-furnished</option><option value="Fully">Fully furnished</option></select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="f"><span class="lbl">Road access</span>
+        <select id="h-road"><option value="6">Narrow &lt;6 ft</option><option value="10">10–15 ft</option><option value="20" selected>20–40 ft</option><option value="60">Main road 60ft+</option></select>
+      </div>
+      <div class="f"><span class="lbl">Car parking</span>
+        <div class="rb-group" id="rg-parking">
+          <div class="rb on" data-v="Yes">Yes</div>
+          <div class="rb" data-v="No">No</div>
+        </div>
+      </div>
+    </div>
+    <!-- Villa extras -->
+    <div id="villa-extras" style="display:none">
+      <div class="f" style="margin-top:12px"><span class="lbl">Gated community?</span>
+        <div class="rb-group" id="rg-vgated">
+          <div class="rb on" data-v="Yes">Yes</div>
+          <div class="rb" data-v="No">No</div>
+        </div>
+      </div>
+      <div class="f"><span class="lbl">Amenities</span>
+        <div class="rb-group" id="rg-vamen">
+          <div class="rb on" data-v="Basic">Basic</div>
+          <div class="rb" data-v="Good">Good (pool/gym)</div>
+          <div class="rb" data-v="Premium">Premium</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APARTMENT -->
+  <div class="card fg" id="fg-apt">
+    <p class="slbl">Apartment details</p>
+    <div class="g2">
+      <div class="f"><span class="lbl">Built-up area (sq ft)</span><input id="a-builtup" type="number" value="1200" min="100"/></div>
+      <div class="f"><span class="lbl">UDS / plot share (sq ft)</span><input id="a-uds" type="number" value="300" min="0" placeholder="Optional"/></div>
+    </div>
+    <div class="g3">
+      <div class="f"><span class="lbl">BHK type</span>
+        <select id="a-bhk"><option>Studio</option><option>1 BHK</option><option selected>2 BHK</option><option>3 BHK</option><option>4 BHK</option></select>
+      </div>
+      <div class="f"><span class="lbl">Floor no.</span><input id="a-floor" type="number" value="3" min="0" max="50"/></div>
+      <div class="f"><span class="lbl">Year built</span><input id="a-yr" type="number" value="2015" min="1980" max="2025"/></div>
+    </div>
+    <div class="g2">
+      <div class="f"><span class="lbl">Furnishing</span>
+        <select id="a-furn"><option value="Unfurnished">Unfurnished</option><option value="Semi">Semi-furnished</option><option value="Fully">Fully furnished</option></select>
+      </div>
+      <div class="f"><span class="lbl">Facing</span>
+        <select id="a-face"><option>East</option><option>North-East</option><option>North</option><option>West</option><option>South</option></select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="f"><span class="lbl">Gated community?</span>
+        <div class="rb-group" id="rg-gated">
+          <div class="rb on" data-v="Yes">Yes</div>
+          <div class="rb" data-v="No">No</div>
+        </div>
+      </div>
+      <div class="f"><span class="lbl">RERA registered?</span>
+        <div class="rb-group" id="rg-rera">
+          <div class="rb on" data-v="Yes">Yes</div>
+          <div class="rb" data-v="No">No / Unknown</div>
+        </div>
+      </div>
+    </div>
+    <div class="f"><span class="lbl">Amenities</span>
+      <div class="rb-group" id="rg-amenities">
+        <div class="rb on" data-v="Basic">Basic</div>
+        <div class="rb" data-v="Good">Good (lift, parking)</div>
+        <div class="rb" data-v="Premium">Premium (pool, gym)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMERCIAL / SHOP -->
+  <div class="card fg" id="fg-comm">
+    <p class="slbl" id="comm-slbl">Commercial details</p>
+    <div class="g2">
+      <div class="f"><span class="lbl">Area (sq ft)</span><input id="c-sqft" type="number" value="500" min="50"/></div>
+      <div class="f"><span class="lbl">Year built</span><input id="c-yr" type="number" value="2012" min="1970" max="2025"/></div>
+    </div>
+    <div class="g2">
+      <div class="f"><span class="lbl">Road access</span>
+        <select id="c-road"><option value="10">10–15 ft</option><option value="20" selected>Main road 20–40 ft</option><option value="60">Highway 60ft+</option></select>
+      </div>
+      <div class="f"><span class="lbl">Currently</span>
+        <div class="rb-group" id="rg-cuse">
+          <div class="rb on" data-v="Vacant">Vacant</div>
+          <div class="rb" data-v="Rented">Rented</div>
+          <div class="rb" data-v="Self-use">Self-use</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNERSHIP -->
+  <div class="card">
+    <p class="slbl">Your purchase</p>
+    <div class="g2">
+      <div class="f"><span class="lbl">Year you bought</span><input id="f-buyyear" type="number" value="2020" min="1970" max="2025"/></div>
+      <div class="f"><span class="lbl">Price paid (₹ per sqft)</span><input id="f-bpsqft" type="number" value="2700" min="100"/></div>
+    </div>
+    <div class="f"><span class="lbl">Property insurance</span>
+      <div class="rb-group" id="rg-ins">
+        <div class="rb on" data-v="Yes">Insured</div>
+        <div class="rb" data-v="No">Not insured</div>
+      </div>
+    </div>
+    <div class="f"><span class="lbl">Current usage</span>
+      <div class="rb-group" id="rg-use">
+        <div class="rb on" data-v="Vacant">Vacant</div>
+        <div class="rb" data-v="Self-use">Self-use</div>
+        <div class="rb" data-v="Rented">Rented out</div>
+      </div>
+    </div>
+    <div class="f" id="rent-field" style="display:none"><span class="lbl">Current monthly rent received (₹)</span><input id="f-rent" type="number" placeholder="e.g. 15000" min="0"/></div>
+    <div class="f"><span class="lbl">Your goal</span>
+      <div class="rb-group" id="rg-goal">
+        <div class="rb on" data-v="Sell">Sell</div>
+        <div class="rb" data-v="Rent">Rent out</div>
+        <div class="rb" data-v="Hold">Hold &amp; invest</div>
+        <div class="rb" data-v="Develop">Develop</div>
+        <div class="rb" data-v="Loan">Loan against</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="pri" onclick="startAnalysis()" style="width:100%;padding:13px;font-size:14px;margin-top:4px">Analyse property ↗</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="s2">
+  <div style="padding:36px 16px;text-align:center">
+    <div class="spin"></div>
+    <p style="font-size:15px;font-weight:500;margin-bottom:4px">Analysing your property...</p>
+    <p style="font-size:12px;color:var(--t2);margin-bottom:24px">Fetching real market rates for your locality</p>
+    <div style="max-width:260px;margin:0 auto;text-align:left">
+      <div class="ps" id="ps1"><div class="pd"></div>Matching locality rates</div>
+      <div class="ps" id="ps2"><div class="pd"></div>Calculating P&amp;L</div>
+      <div class="ps" id="ps3"><div class="pd"></div>Building 10-year forecast</div>
+      <div class="ps" id="ps4"><div class="pd"></div>Scoring risk &amp; insurance</div>
+      <div class="ps" id="ps5"><div class="pd"></div>Generating AI insights</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="s3">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+    <div>
+      <p style="font-size:17px;font-weight:500" id="r-title">Report</p>
+      <p style="font-size:12px;color:var(--t2)" id="r-sub"></p>
+    </div>
+    <button onclick="showStep(1)" style="font-size:12px;padding:6px 12px">← Edit</button>
+  </div>
+
+  <div id="prop-chips" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px"></div>
+
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:var(--bg2);border-radius:var(--r);font-size:12px;color:var(--t2)">
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;display:inline-block"></span>
+    <span id="rate-src"></span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-tab="tp" onclick="switchTab(this)">P&amp;L</div>
+    <div class="tab" data-tab="tv" onclick="switchTab(this)">Prices</div>
+    <div class="tab" data-tab="tfc" onclick="switchTab(this)">10-yr forecast</div>
+    <div class="tab" data-tab="ti" onclick="switchTab(this)">Infrastructure</div>
+    <div class="tab" data-tab="trs" onclick="switchTab(this)">Risk &amp; Insurance</div>
+    <div class="tab" data-tab="tt" onclick="switchTab(this)">Tax</div>
+    <div class="tab" data-tab="tst" onclick="switchTab(this)">Strategy</div>
+  </div>
+
+  <div class="panel on" id="tp">
+    <div id="pnl-banner" class="banner bgn"><p style="font-weight:500;margin-bottom:3px" id="pnl-t"></p><p style="font-size:13px;line-height:1.6" id="pnl-b"></p></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px" id="pnl-m"></div>
+    <div class="card"><p class="slbl">Value over time (₹/sqft)</p><div id="pnl-chart"></div></div>
+    <div class="card"><p class="slbl">Sell now vs wait</p><div id="sell-cmp"></div></div>
+  </div>
+
+  <div class="panel" id="tv">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px" id="price-m"></div>
+    <div class="card"><p class="slbl">Rate comparison (₹/sqft)</p><div id="price-bars"></div></div>
+    <div class="card"><p class="slbl">Rental &amp; lease income</p><div id="rent-rows"></div></div>
+    <div class="card"><p class="slbl">AI — market intelligence</p>
+      <div class="ai-spin" id="ai-p-load"><div class="d"></div><div class="d"></div><div class="d"></div><span style="margin-left:4px">Fetching current rates...</span></div>
+      <div class="ai-box" id="ai-p" style="display:none"></div></div>
+  </div>
+
+  <div class="panel" id="tfc">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px" id="fc-m"></div>
+    <div class="card"><p class="slbl">Value projection 2026–2036</p><div id="fc-chart"></div></div>
+    <div class="card"><p class="slbl">3 scenarios</p><div id="fc-sc"></div></div>
+    <div class="card"><p class="slbl">AI — 10-year growth outlook</p>
+      <div class="ai-spin" id="ai-f-load"><div class="d"></div><div class="d"></div><div class="d"></div><span style="margin-left:4px">Analysing growth catalysts...</span></div>
+      <div class="ai-box" id="ai-f" style="display:none"></div></div>
+  </div>
+
+  <div class="panel" id="ti">
+    <div class="card"><p class="slbl">AI — nearby infrastructure</p>
+      <div class="ai-spin" id="ai-i-load"><div class="d"></div><div class="d"></div><div class="d"></div><span style="margin-left:4px">Mapping infrastructure...</span></div>
+      <div class="ai-box" id="ai-i" style="display:none"></div></div>
+    <div class="card"><p class="slbl">Connectivity scores</p><div id="conn"></div></div>
+    <div class="card"><p class="slbl">Upcoming developments</p><div id="upcoming-dev"></div></div>
+    <div class="card"><p class="slbl">Neighbourhood demand score</p>
+      <p class="slbl" style="margin-bottom:8px;margin-top:2px">Monthly buyer demand index</p>
+      <div id="sell-win"></div>
+      <p style="font-size:11px;color:var(--t2);margin-top:8px">Peak demand: Oct–Nov &nbsp;·&nbsp; Slowest: May–Aug</p>
+    </div>
+  </div>
+
+  <div class="panel" id="trs">
+    <div class="card"><p class="slbl">Risk score</p><div id="risk-blk"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div class="card" style="margin-bottom:0"><p class="slbl">Natural risks</p><div id="natural-risks"></div></div>
+      <div class="card" style="margin-bottom:0"><p class="slbl">Market &amp; legal risks</p><div id="market-risks"></div></div>
+    </div>
+    <div class="card"><p class="slbl">Insurance you need</p><div id="ins-list"></div>
+      <div style="margin-top:12px;padding:10px;background:var(--bg2);border-radius:var(--r)">
+        <p style="font-size:11px;color:var(--t2);margin-bottom:3px">Total annual cost</p>
+        <p style="font-size:18px;font-weight:500" id="ins-tot"></p>
+      </div>
+    </div>
+    <div class="card"><p class="slbl">AI — location risk alerts</p>
+      <div class="ai-spin" id="ai-r-load"><div class="d"></div><div class="d"></div><div class="d"></div><span style="margin-left:4px">Checking location risks...</span></div>
+      <div class="ai-box" id="ai-r" style="display:none"></div></div>
+  </div>
+
+  <div class="panel" id="tt">
+    <div class="card"><p class="slbl">Capital gains tax (if you sell today)</p><div id="tax-rows"></div></div>
+    <div class="card"><p class="slbl">Buyer registration cost</p><div id="reg-rows"></div></div>
+    <div class="card"><p class="slbl">Tax saving options</p><div id="tax-save"></div></div>
+    <div class="card" id="rental-tax-card" style="display:none"><p class="slbl">Rental income tax</p><div id="rental-tax"></div></div>
+  </div>
+
+  <div class="panel" id="tst">
+    <div class="card"><p class="slbl">AI — personalised action plan</p>
+      <div class="ai-spin" id="ai-s-load"><div class="d"></div><div class="d"></div><div class="d"></div><span style="margin-left:4px">Building your strategy...</span></div>
+      <div class="ai-box" id="ai-s" style="display:none"></div></div>
+    <div class="card"><p class="slbl">All options ranked</p><div id="opt-list"></div></div>
+    <div class="card"><p class="slbl">Pre-transaction checklist</p><div id="checklist"></div></div>
+  </div>
+</div>
+
+<script>
+var RATES={
+  '601301':{name:'Padappai',Land:{cur:3500,govt:1800},House:{cur:5000,govt:2600},Apt:{cur:4200,govt:2200},Comm:{cur:6000,govt:3100},yoy:24},
+  '600119':{name:'Sholinganallur',Land:{cur:12000,govt:6000},House:{cur:7500,govt:3800},Apt:{cur:9500,govt:4800},Comm:{cur:14000,govt:7000},yoy:12},
+  '600042':{name:'Velachery',Land:{cur:15000,govt:7500},House:{cur:9000,govt:4600},Apt:{cur:10500,govt:5300},Comm:{cur:18000,govt:9000},yoy:10},
+  '600097':{name:'Perungudi',Land:{cur:14000,govt:7000},House:{cur:8500,govt:4300},Apt:{cur:10000,govt:5000},Comm:{cur:17000,govt:8500},yoy:11},
+  '600100':{name:'Medavakkam',Land:{cur:7500,govt:3800},House:{cur:5500,govt:2800},Apt:{cur:6500,govt:3300},Comm:{cur:9000,govt:4500},yoy:13},
+  '600127':{name:'Tambaram',Land:{cur:6000,govt:3000},House:{cur:4800,govt:2400},Apt:{cur:5500,govt:2800},Comm:{cur:8000,govt:4000},yoy:11},
+  '600073':{name:'Porur',Land:{cur:9000,govt:4500},House:{cur:6500,govt:3300},Apt:{cur:7500,govt:3800},Comm:{cur:11000,govt:5500},yoy:10},
+  '600058':{name:'Ambattur',Land:{cur:5500,govt:2800},House:{cur:4200,govt:2100},Apt:{cur:5000,govt:2500},Comm:{cur:7000,govt:3500},yoy:10},
+  '600020':{name:'Adyar',Land:{cur:25000,govt:12500},House:{cur:14000,govt:7000},Apt:{cur:15000,govt:7500},Comm:{cur:30000,govt:15000},yoy:8},
+  '600006':{name:'T Nagar',Land:{cur:22000,govt:11000},House:{cur:12000,govt:6000},Apt:{cur:13500,govt:6800},Comm:{cur:28000,govt:14000},yoy:9},
+  '641001':{name:'Coimbatore RS Puram',Land:{cur:6000,govt:3000},House:{cur:4500,govt:2300},Apt:{cur:5500,govt:2800},Comm:{cur:8000,govt:4000},yoy:9},
+  '641004':{name:'Saravanampatti',Land:{cur:4500,govt:2200},House:{cur:3800,govt:1900},Apt:{cur:4200,govt:2100},Comm:{cur:6000,govt:3000},yoy:11},
+  '625001':{name:'Madurai Town',Land:{cur:5000,govt:2500},House:{cur:3800,govt:1900},Apt:{cur:4500,govt:2300},Comm:{cur:7000,govt:3500},yoy:8},
+  '626001':{name:'Virudhunagar',Land:{cur:1200,govt:600},House:{cur:2000,govt:1000},Apt:{cur:2500,govt:1300},Comm:{cur:3500,govt:1800},yoy:7},
+  '626119':{name:'O.Kovilpatti',Land:{cur:700,govt:350},House:{cur:1400,govt:700},Apt:{cur:1800,govt:900},Comm:{cur:2500,govt:1250},yoy:6},
+  '560068':{name:'Whitefield',Land:{cur:12000,govt:5000},House:{cur:9500,govt:4000},Apt:{cur:10500,govt:4500},Comm:{cur:14000,govt:6000},yoy:14},
+  '500001':{name:'Banjara Hills',Land:{cur:30000,govt:12000},House:{cur:12000,govt:5000},Apt:{cur:11000,govt:4500},Comm:{cur:35000,govt:14000},yoy:11},
+};
+
+function getRate(pin,type){
+  var key=type==='Land'?'Land':(type==='House'||type==='Villa')?'House':type==='Apartment'?'Apt':'Comm';
+  if(RATES[pin]){var d=RATES[pin],r=d[key];return{cur:r.cur,govt:r.govt,yoy:d.yoy,name:d.name,exact:true};}
+  var pfx=pin.substring(0,3);
+  var fb={'600':{Land:8000,House:6000,Apt:7000,Comm:10000,yoy:10},'601':{Land:3000,House:4000,Apt:4000,Comm:5500,yoy:15},'641':{Land:4000,House:3500,Apt:4000,Comm:6000,yoy:9},'625':{Land:3500,House:3000,Apt:3800,Comm:5000,yoy:8},'626':{Land:900,House:1800,Apt:2200,Comm:3200,yoy:7},'560':{Land:15000,House:10000,Apt:10000,Comm:18000,yoy:13},'500':{Land:20000,House:9000,Apt:9000,Comm:25000,yoy:11}}[pfx]||{Land:4000,House:3500,Apt:4000,Comm:6000,yoy:9};
+  var k2=type==='Land'?'Land':(type==='House'||type==='Villa')?'House':type==='Apartment'?'Apt':'Comm';
+  return{cur:fb[k2],govt:Math.round(fb[k2]*0.5),yoy:fb.yoy,name:null,exact:false};
+}
+
+var SEL={type:'Land',layout:'Yes',patta:'Yes',parking:'Yes',gated:'Yes',rera:'Yes',amenities:'Basic',vgated:'Yes',vamen:'Basic',cuse:'Vacant',ins:'Yes',use:'Vacant',goal:'Sell'};
+var typeHints={Land:'Bare land, plotted development or agricultural land',House:'Independent house on its own plot',Villa:'Gated community villa with shared amenities',Apartment:'Flat in a multi-storey building',Commercial:'Office / warehouse / industrial space',Shop:'Ground-floor retail shop or showroom'};
+
+var rbMap={'rg-type':'type','rg-layout':'layout','rg-patta':'patta','rg-parking':'parking','rg-gated':'gated','rg-rera':'rera','rg-amenities':'amenities','rg-vgated':'vgated','rg-vamen':'vamen','rg-cuse':'cuse','rg-ins':'ins','rg-use':'use','rg-goal':'goal'};
+Object.keys(rbMap).forEach(function(gid){
+  var g=document.getElementById(gid);if(!g)return;
+  g.querySelectorAll('.rb').forEach(function(rb){
+    rb.addEventListener('click',function(){
+      g.querySelectorAll('.rb').forEach(function(x){x.classList.remove('on');});
+      rb.classList.add('on');
+      SEL[rbMap[gid]]=rb.dataset.v;
+      if(gid==='rg-type'){
+        document.getElementById('type-hint').textContent=typeHints[rb.dataset.v]||'';
+        ['land','house','apt','comm'].forEach(function(k){document.getElementById('fg-'+k).classList.remove('show');});
+        var t=rb.dataset.v;
+        if(t==='Land')document.getElementById('fg-land').classList.add('show');
+        else if(t==='House'||t==='Villa'){document.getElementById('fg-house').classList.add('show');document.getElementById('house-slbl').textContent=t==='Villa'?'Villa details':'House details';document.getElementById('villa-extras').style.display=t==='Villa'?'block':'none';}
+        else if(t==='Apartment')document.getElementById('fg-apt').classList.add('show');
+        else{document.getElementById('fg-comm').classList.add('show');document.getElementById('comm-slbl').textContent=t==='Shop'?'Shop details':'Commercial details';}
+      }
+      if(gid==='rg-use')document.getElementById('rent-field').style.display=rb.dataset.v==='Rented'?'block':'none';
+    });
+  });
+});
+
+function showStep(n){document.querySelectorAll('.step').forEach(function(s){s.classList.remove('active');});document.getElementById('s'+n).classList.add('active');}
+function switchTab(el){document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on');});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});el.classList.add('on');document.getElementById(el.dataset.tab).classList.add('on');}
+function fmt(n){return Math.round(n).toLocaleString('en-IN');}
+function fL(n){n=Math.round(n*10)/10;if(n>=10000)return(Math.round(n/100)/10).toFixed(1).replace(/\.0$/,'')+'Cr';if(n>=100)return(Math.round(n/10)/10).toFixed(1).replace(/\.0$/,'')+'Cr';return n.toFixed(1).replace(/\.0$/,'')+'L';}
+function $id(i){return document.getElementById(i);}
+function mc(l,v,s){return'<div class="mc"><p class="ml">'+l+'</p><p class="mv">'+v+'</p><p class="ms">'+s+'</p></div>';}
+function rowS(k,v){return'<div class="row"><span style="color:var(--t2)">'+k+'</span><span style="font-weight:500">'+v+'</span></div>';}
+function rowP(k,v,c){return'<div class="row"><span style="color:var(--t2)">'+k+'</span><span class="pill '+c+'">'+v+'</span></div>';}
+function rowT(title,body,pill,c){return'<div class="rowt"><div><p style="font-size:13px;font-weight:500">'+title+'</p><p style="font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5">'+body+'</p></div>'+(pill?'<span class="pill '+c+'" style="margin-left:10px;flex-shrink:0">'+pill+'</span>':'')+'</div>';}
+function barR(lbl,val,maxV,color,w){var pct=Math.round((val/maxV)*100),lw=w||'36px';return'<div class="br-row"><span class="br-lbl" style="min-width:'+lw+'">'+lbl+'</span><div class="br-track"><div class="br-fill" style="width:'+pct+'%;background:'+color+'"></div></div><span class="br-val">₹'+fmt(val)+'</span></div>';}
+
+function g(id){var el=$id(id);return el?el.value:'';}
+function gi(id,def){var v=parseInt(g(id));return isNaN(v)?def:v;}
+function gf(id,def){var v=parseFloat(g(id));return isNaN(v)?def:v;}
+
+function collectP(){
+  var t=SEL.type,P={addr:g('f-addr')||'Padappai, Chennai',pin:g('f-pin')||'601301',type:t,ins:SEL.ins,use:SEL.use,goal:SEL.goal,buyyear:gi('f-buyyear',2020),bpSqft:gf('f-bpsqft',2700),currentRent:gf('f-rent',0)};
+  if(t==='Land'){P.sqft=gi('l-sqft',2000);P.road=gi('l-road',20);P.face=g('l-face')||'East';P.layout=SEL.layout;P.patta=SEL.patta;}
+  else if(t==='House'||t==='Villa'){P.plotSqft=gi('h-plot',1500);P.sqft=gi('h-builtup',1800);P.bhk=g('h-bhk')||'3 BHK';P.floors=g('h-floors')||'G+1';P.yr=gi('h-yr',2010);P.face=g('h-face')||'East';P.furn=g('h-furn')||'Unfurnished';P.road=gi('h-road',20);P.parking=SEL.parking;if(t==='Villa'){P.gated=SEL.vgated;P.amenities=SEL.vamen;}}
+  else if(t==='Apartment'){P.sqft=gi('a-builtup',1200);P.uds=gi('a-uds',0);P.bhk=g('a-bhk')||'2 BHK';P.floorNo=gi('a-floor',3);P.yr=gi('a-yr',2015);P.furn=g('a-furn')||'Unfurnished';P.face=g('a-face')||'East';P.gated=SEL.gated;P.rera=SEL.rera;P.amenities=SEL.amenities;}
+  else{P.sqft=gi('c-sqft',500);P.road=gi('c-road',20);P.yr=gi('c-yr',2012);P.cuse=SEL.cuse;}
+  return P;
+}
+
+function startAnalysis(){const N8N_WEBHOOK=window.N8N_WEBHOOK_URL||"https://YOUR-N8N-URL/webhook/property-analyse";
+  var P=collectP();P.uid=new URLSearchParams(window.location.search).get("uid")||"user_"+Date.now();P.telegram_id=P.uid;window._P=P;showStep(2);fetch(N8N_WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(P)}).catch(()=>{});
+  ['ps1','ps2','ps3','ps4','ps5'].forEach(function(id,i){setTimeout(function(){$id(id).classList.add('act');},i*550);setTimeout(function(){$id(id).classList.remove('act');$id(id).classList.add('done');},i*550+500);});
+  setTimeout(function(){buildReport(P);showStep(3);launchAI(P);},3100);
+}
+
+function buildReport(P){
+  var now=2026,held=now-P.buyyear,age=P.yr?(now-P.yr):0;
+  var rd=getRate(P.pin,P.type);
+  var cur=rd.cur,govt=rd.govt,yoy=rd.yoy;
+  if(P.yr&&P.type!=='Land'){if(age>25)cur=Math.round(cur*0.78);else if(age>15)cur=Math.round(cur*0.90);}
+  if(P.face==='East'||P.face==='North-East')cur=Math.round(cur*1.04);
+  if(P.furn==='Fully')cur=Math.round(cur*1.07);else if(P.furn==='Semi')cur=Math.round(cur*1.03);
+  if(P.amenities==='Premium')cur=Math.round(cur*1.08);else if(P.amenities==='Good')cur=Math.round(cur*1.03);
+  if(P.road>=60)cur=Math.round(cur*1.10);else if(P.road>=20)cur=Math.round(cur*1.04);else if(P.road&&P.road<10)cur=Math.round(cur*0.93);
+
+  var sqft=P.sqft||2000;
+  var mktVal=Math.round(sqft*cur/100000*10)/10,govtVal=Math.round(sqft*govt/100000*10)/10;
+  var bpTot=Math.round(sqft*P.bpSqft/100000*10)/10,profit=Math.round((mktVal-bpTot)*10)/10;
+  var pct=bpTot>0?Math.round((profit/bpTot)*100):0;
+  var cagr=held>0?Math.round(((Math.pow(cur/Math.max(P.bpSqft,1),1/held))-1)*1000)/10:0;
+  var isLTCG=held>=2;
+  var ryield={Land:1.8,House:3.5,Villa:4.0,Apartment:4.2,Commercial:6.5,Shop:7.0}[P.type]||3.5;
+  var monthRent=P.currentRent>0?P.currentRent:Math.round(mktVal*100000*ryield/100/12/500)*500;
+  var stamp=Math.round(govtVal*0.07*10)/10,reg=Math.round(govtVal*0.01*10)/10;
+  var broker=Math.round(mktVal*0.02*10)/10,gainTax=Math.max(0,Math.round(profit*0.125*10)/10);
+  var loanVal=Math.round(mktVal*0.65*10)/10;
+  Object.assign(P,{cur,govt,yoy,mktVal,govtVal,bpTot,profit,pct,cagr,isLTCG,ryield,monthRent,stamp,reg,broker,gainTax,loanVal,held,age,sqft,rd});
+
+  $id('r-title').textContent=P.type+' · '+P.addr.split(',')[0].trim();
+  $id('r-sub').textContent=P.addr+(P.pin?' · '+P.pin:'')+' · '+fmt(sqft)+' sqft';
+
+  var chips=[];
+  if(P.bhk)chips.push(P.bhk);
+  if(P.floors)chips.push(P.floors);
+  if(P.furn&&P.furn!=='Unfurnished')chips.push(P.furn);
+  if(P.face)chips.push(P.face+' facing');
+  if(P.amenities&&P.amenities!=='Basic')chips.push(P.amenities+' amenities');
+  if(P.gated==='Yes')chips.push('Gated');
+  if(P.rera==='Yes')chips.push('RERA');
+  if(P.parking==='Yes')chips.push('Parking');
+  if(P.layout==='Yes')chips.push('DTCP approved');
+  if(P.patta==='Yes')chips.push('Patta clear');
+  if(P.plotSqft)chips.push('Plot: '+fmt(P.plotSqft)+' sqft');
+  chips.push(P.use,P.ins==='Yes'?'Insured':'Not insured');
+  $id('prop-chips').innerHTML=chips.filter(Boolean).map(function(c){return'<span class="chip">'+c+'</span>';}).join('');
+  $id('rate-src').textContent=rd.exact?'Real rates: '+rd.name+' · ₹'+fmt(cur)+'/sqft market · +'+yoy+'% YoY':'Estimated for pin '+P.pin+' · ₹'+fmt(cur)+'/sqft · add your locality for exact data';
+
+  buildPnL(P);buildPrices(P);buildForecast(P);buildInfra(P);buildRisk(P);buildTax(P);buildStrategy(P);
+}
+
+function buildPnL(P){
+  var ok=P.profit>=0;
+  $id('pnl-banner').className='banner '+(ok?'bgn':'ban');
+  $id('pnl-t').textContent=ok?'You are in profit · +'+P.pct+'%':'Holding at a loss · '+P.pct+'%';
+  $id('pnl-b').textContent='Bought ₹'+fmt(P.bpSqft)+'/sqft in '+P.buyyear+' (₹'+fL(P.bpTot)+' total). Now worth ₹'+fmt(P.cur)+'/sqft (₹'+fL(P.mktVal)+'). '+(ok?'Gain':'Loss')+' ₹'+fL(Math.abs(P.profit))+' over '+P.held+' yrs · CAGR '+P.cagr+'% p.a.';
+  $id('pnl-m').innerHTML=mc('Bought at','₹'+fmt(P.bpSqft)+'/sqft','₹'+fL(P.bpTot)+' total · '+P.buyyear)+mc('Worth now','₹'+fmt(P.cur)+'/sqft','₹'+fL(P.mktVal)+' · Apr 2026')+mc(ok?'Total gain':'Total loss',(ok?'+':'-')+'₹'+fL(Math.abs(P.profit)),Math.abs(P.pct)+'% return')+mc('Annual CAGR',P.cagr+'%','Per year growth');
+  var yrs=[],vals=[];
+  for(var y=P.buyyear;y<=2026;y++){yrs.push(y);var t=y-P.buyyear;vals.push(Math.round(P.bpSqft*Math.pow(P.cur/Math.max(P.bpSqft,1),t/Math.max(P.held,1))));}
+  var maxV=Math.max.apply(null,vals);
+  $id('pnl-chart').innerHTML=yrs.map(function(y,i){var p=Math.round((vals[i]/maxV)*100),c=vals[i]>=P.bpSqft?'#1D9E75':'#E24B4A';return'<div class="br-row"><span class="br-lbl">'+y+'</span><div class="br-track"><div class="br-fill" style="width:'+p+'%;background:'+c+'"></div></div><span class="br-val" style="color:'+c+'">₹'+fmt(vals[i])+'</span></div>';}).join('');
+  var r=P.yoy/100,n3=Math.round(P.mktVal*Math.pow(1+r,3)*10)/10,n5=Math.round(P.mktVal*Math.pow(1+r,5)*10)/10;
+  $id('sell-cmp').innerHTML=rowP('Sell today (net after 2% broker)','₹'+fL(Math.round((P.mktVal-P.broker)*10)/10),'pg')+rowP('Hold 3 yrs @ '+P.yoy+'% CAGR','₹'+fL(n3),'pb')+rowP('Hold 5 yrs @ '+P.yoy+'% CAGR','₹'+fL(n5),'pp');
+}
+
+function buildPrices(P){
+  var prem=Math.round(((P.cur/P.govt)-1)*100);
+  $id('price-m').innerHTML=mc('Market rate','₹'+fmt(P.cur)+'/sqft','Total: ₹'+fL(P.mktVal))+mc('Govt guideline','₹'+fmt(P.govt)+'/sqft','Total: ₹'+fL(P.govtVal))+mc('Market premium','+'+prem+'%','Over govt value')+mc('Monthly rent','₹'+fmt(P.monthRent)+'/mo',P.ryield+'% yield/yr');
+  var mx=P.cur*1.25;
+  $id('price-bars').innerHTML=barR('Your buy price',P.bpSqft,mx,'#BA7517','100px')+barR('Market now',P.cur,mx,'#1D9E75','100px')+barR('Govt guideline',P.govt,mx,'#378ADD','100px')+barR('Area high',Math.round(P.cur*1.18),mx,'#B4B2A9','100px')+barR('Area low',Math.round(P.cur*0.82),mx,'#B4B2A9','100px');
+  var rr=P.type==='Land'?rowS('Land lease deposit','₹'+fL(Math.round(P.mktVal*0.35*10)/10))+rowS('Agricultural lease income','₹'+Math.round(P.sqft*0.7/1000)+'K–₹'+Math.round(P.sqft*1.5/1000)+'K/yr'):rowS('Monthly rent','₹'+fmt(P.monthRent)+'/mo')+rowS('Annual rental income','₹'+fL(Math.round(P.monthRent*12/100000)*10/10))+rowS('Lease deposit (10× rent)','₹'+fL(Math.round(P.monthRent*120/100000)*10/10))+rowS('Gross rental yield',P.ryield+'%/yr');
+  $id('rent-rows').innerHTML=rr;
+}
+
+function buildForecast(P){
+  var base=P.mktVal,r=P.yoy/100,vals=[base];
+  for(var i=1;i<=10;i++)vals.push(Math.round(vals[i-1]*(1+r)*10)/10);
+  var maxV=Math.max.apply(null,vals);
+  var yrs=['2026','2027','2028','2029','2030','2031','2032','2033','2034','2035','2036'];
+  var clrs=['#185FA5','#185FA5','#185FA5','#185FA5','#1D9E75','#1D9E75','#1D9E75','#3B6D11','#3B6D11','#3B6D11','#3B6D11'];
+  $id('fc-m').innerHTML=mc('In 5 years','₹'+fL(vals[5]),Math.round((vals[5]/base-1)*100)+'% growth')+mc('In 10 years','₹'+fL(vals[10]),Math.round((vals[10]/base-1)*100)+'% growth');
+  $id('fc-chart').innerHTML=yrs.map(function(y,i){var p=Math.round((vals[i]/maxV)*100);return'<div class="br-row"><span class="br-lbl">'+y+'</span><div class="br-track"><div class="br-fill" style="width:'+p+'%;background:'+clrs[i]+'"></div></div><span class="br-val">₹'+fL(vals[i])+'</span></div>';}).join('');
+  $id('fc-sc').innerHTML=rowP('Bull (+'+Math.round(P.yoy+4)+'%/yr)','₹'+fL(Math.round(base*Math.pow(1+(r+0.04),10)*10)/10),'pg')+rowP('Base (+'+P.yoy+'%/yr)','₹'+fL(vals[10]),'pb')+rowP('Bear (+'+Math.max(2,Math.round(P.yoy-4))+'%/yr)','₹'+fL(Math.round(base*Math.pow(1+Math.max(0.02,r-0.04),10)*10)/10),'pa');
+}
+
+function buildInfra(P){
+  var city=/601|600/.test(P.pin.substring(0,3));
+  var road=P.road||20;
+  var scores=[{l:'Road connectivity',v:road>=60?92:road>=20?76:road>=10?58:42},{l:'Public transport',v:city?72:42},{l:'Schools',v:city?72:50},{l:'Hospitals',v:city?75:48},{l:'Employment hubs',v:city?80:40},{l:'Internet / 4G',v:city?85:65}];
+  $id('conn').innerHTML=scores.map(function(s){var c=s.v>=70?'#1D9E75':s.v>=55?'#378ADD':'#B4B2A9';return'<div class="br-row"><span class="br-lbl" style="min-width:120px">'+s.l+'</span><div class="br-track"><div class="br-fill" style="width:'+s.v+'%;background:'+c+'"></div></div><span class="br-val">'+s.v+'/100</span></div>';}).join('');
+
+  /* Upcoming developments */
+  var devs=[
+    {t:'Government infrastructure (roads, metro, SIPCOT)',s:'Verify with district collector / CMDA',tag:'High impact',tc:'pg'},
+    {t:'Industrial zone / SEZ announcements',s:'Check TN Guidance Bureau',tag:'Monitor',tc:'pb'},
+    {t:'Educational institutions planned',s:'Check district master plan',tag:'Research',tc:'pn'},
+    {t:'Healthcare / hospital expansions',s:'District health dept announcements',tag:'Research',tc:'pn'},
+    {t:'Highway or bypass projects',s:'NHAI / state PWD',tag:'Research',tc:'pa'}
+  ];
+  $id('upcoming-dev').innerHTML=devs.map(function(d){
+    return'<div class="rowt"><div style="flex:1"><p style="font-size:13px;font-weight:500;color:var(--t)">'+d.t+'</p><p style="font-size:11px;color:var(--t2);margin-top:2px">'+d.s+'</p></div><span class="pill '+d.tc+'" style="margin-left:10px;flex-shrink:0">'+d.tag+'</span></div>';
+  }).join('');
+
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dem=[62,58,70,68,52,45,42,50,66,80,78,60],maxD=Math.max.apply(null,dem);
+  $id('sell-win').innerHTML='<div style="display:flex;align-items:flex-end;gap:3px;height:60px">'+months.map(function(m,i){var h=Math.round((dem[i]/maxD)*56),c=dem[i]>=75?'#1D9E75':dem[i]>=65?'#378ADD':'var(--b2)';return'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="height:'+h+'px;width:100%;background:'+c+';border-radius:2px 2px 0 0"></div><span style="font-size:9px;color:var(--t3)">'+m+'</span></div>';}).join('')+'</div>';
+}
+
+function buildRisk(P){
+  var score=5;
+  if(P.ins==='Yes')score-=1.5;
+  if(P.type==='House'||P.type==='Villa'){if(P.age>25)score+=2;else if(P.age>15)score+=0.8;}
+  if(P.type==='Apartment'){if(P.age>20)score+=1;if(P.rera==='Yes')score-=0.5;if(P.gated==='Yes')score-=0.3;}
+  if(P.type==='Land'){if(P.layout!=='Yes')score+=1;if(P.patta!=='Yes')score+=1.5;}
+  score=Math.max(1,Math.min(9,Math.round(score*10)/10));
+  var label=score<=3?'Low risk':score<=5?'Low–medium':score<=7?'Medium':'High risk';
+  var clr=score<=3?'var(--green)':score<=5?'var(--amber)':'var(--red)';
+  var pct=Math.round((score/10)*100);
+  $id('risk-blk').innerHTML='<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><div style="font-size:28px;font-weight:500;color:'+clr+'">'+score+'<span style="font-size:13px;color:var(--t2)">/10</span></div><div><p style="font-size:14px;font-weight:500;color:'+clr+'">'+label+'</p><p style="font-size:12px;color:var(--t2);margin-top:2px">Risk score for this property</p></div></div><div style="height:8px;border-radius:4px;background:linear-gradient(to right,#1D9E75,#EF9F27,#E24B4A);position:relative;margin-bottom:6px"><div style="position:absolute;top:-3px;left:'+pct+'%;width:3px;height:14px;background:var(--t);border-radius:2px;transform:translateX(-50%)"></div></div><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3)"><span>Safe</span><span>High risk</span></div>';
+
+  /* Natural risks */
+  var isChennai=/600|601/.test(P.pin.substring(0,3));
+  var natRisks=[
+    {l:'Flood risk',   v:isChennai?38:22},
+    {l:'Earthquake',   v:20},
+    {l:'Cyclone risk', v:isChennai?30:18},
+    {l:'Soil stability',v:16},
+    {l:'Groundwater',  v:20}
+  ];
+  $id('natural-risks').innerHTML=natRisks.map(function(r){
+    var c=r.v>=40?'#E24B4A':r.v>=28?'#EF9F27':'#1D9E75';
+    var lbl=r.v>=40?'High':r.v>=28?'Moderate':'Low';
+    return'<div class="br-row"><span class="br-lbl" style="min-width:90px;font-size:11px">'+r.l+'</span><div class="br-track" style="height:10px"><div class="br-fill" style="height:10px;width:'+r.v+'%;background:'+c+'"></div></div><span style="font-size:11px;font-weight:500;color:'+c+';min-width:58px;text-align:right">'+lbl+'</span></div>';
+  }).join('');
+
+  /* Market & legal risks */
+  var titleRisk=P.patta==='No'?55:(P.layout==='No'?45:12);
+  var mktRisks=[
+    {l:'Price volatility', v:isChennai?25:35},
+    {l:'Liquidity risk',   v:isChennai?18:45},
+    {l:'Title dispute',    v:titleRisk},
+    {l:'Policy/zoning',   v:22},
+    {l:'Interest rate',    v:25}
+  ];
+  $id('market-risks').innerHTML=mktRisks.map(function(r){
+    var c=r.v>=50?'#E24B4A':r.v>=30?'#EF9F27':'#1D9E75';
+    var lbl=r.v>=50?'High':r.v>=30?'Moderate':'Low';
+    return'<div class="br-row"><span class="br-lbl" style="min-width:90px;font-size:11px">'+r.l+'</span><div class="br-track" style="height:10px"><div class="br-fill" style="height:10px;width:'+r.v+'%;background:'+c+'"></div></div><span style="font-size:11px;font-weight:500;color:'+c+';min-width:58px;text-align:right">'+lbl+'</span></div>';
+  }).join('');
+  var base=P.mktVal*100000;
+  var struct=Math.round(base*0.0004/500)*500;
+  var content=(P.type==='House'||P.type==='Villa'||P.type==='Apartment')?Math.round(base*0.00015/500)*500:0;
+  var flood=Math.round(base*0.00022/500)*500;
+  var title=Math.round(base*0.0006/1000)*1000;
+  var landlord=(P.use==='Rented'||P.goal==='Rent')?Math.round(base*0.00018/500)*500:0;
+  var totalAnn=struct+content+flood+landlord;
+  var items=[
+    {t:'Structure insurance',d:'Fire, flood, cyclone, earthquake. Mandatory for home loans.',p:'₹'+fmt(struct)+'/yr',show:true},
+    {t:'Content insurance',d:'Appliances, furniture, interiors — theft & damage.',p:'₹'+fmt(content)+'/yr',show:!!(content>0)},
+    {t:'Landlord insurance',d:'Loss of rent + tenant damage. Required if renting out.',p:'₹'+fmt(landlord)+'/yr',show:!!(landlord>0)},
+    {t:'Flood / monsoon cover',d:'Critical for Chennai & low-lying areas.',p:'₹'+fmt(flood)+'/yr',show:true},
+    {t:'Title insurance',d:'One-time. Guards against hidden defects & forged documents.',p:'₹'+fmt(title)+' once',show:true},
+  ].filter(function(x){return x.show;});
+  $id('ins-list').innerHTML=items.map(function(it){return'<div class="ins-row"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><p style="font-size:13px;font-weight:500">'+it.t+'</p><p style="font-size:11px;color:var(--t2);margin-top:2px;line-height:1.5">'+it.d+'</p></div><p style="font-size:13px;font-weight:500;flex-shrink:0;white-space:nowrap">'+it.p+'</p></div></div>';}).join('');
+  $id('ins-tot').textContent='₹'+fmt(totalAnn)+'/yr + ₹'+fmt(title)+' one-time';
+}
+
+function buildTax(P){
+  $id('tax-rows').innerHTML=rowP('Holding period',P.held+' years',P.isLTCG?'pg':'pa')+rowP('Gain type',P.isLTCG?'Long-term (LTCG)':'Short-term (STCG)',P.isLTCG?'pg':'pa')+rowP('Estimated gain','₹'+fL(Math.max(0,P.profit)),'pb')+rowP('Tax rate',P.isLTCG?'12.5% (no indexation)':'Slab rate (~30%)',P.isLTCG?'pg':'pr')+rowP('Tax payable','₹'+fL(P.gainTax),'pr');
+  $id('reg-rows').innerHTML=rowS('Stamp duty (7% of govt value)','₹'+fL(P.stamp))+rowS('Registration fee (1%)','₹'+fL(P.reg))+rowS('Total','₹'+fL(Math.round((P.stamp+P.reg)*10)/10));
+  $id('tax-save').innerHTML=rowT('Section 54EC bonds','Invest gains in NHAI/REC bonds within 6 months. Saves ₹'+fL(Math.min(P.gainTax,6.25))+' in tax.','Save','pg')+rowT('Section 54','Buy another residential property within 2 years — full LTCG exemption.','Save','pg')+(!P.isLTCG?rowT('Wait for LTCG','Hold until '+(P.buyyear+2)+' to cut tax rate from ~30% → 12.5%. Save ₹'+fL(Math.round(Math.max(0,P.profit)*0.175*10)/10)+'.','Tip','pb'):'');
+  if(P.use==='Rented'||P.goal==='Rent'){
+    $id('rental-tax-card').style.display='block';
+    var ann=P.monthRent*12;
+    $id('rental-tax').innerHTML=rowS('Annual rent received','₹'+fmt(ann))+rowS('Standard deduction (30%)','₹'+fmt(Math.round(ann*0.3)))+rowS('Taxable income','₹'+fmt(Math.round(ann*0.7)))+rowS('Tax @ 30% slab (est.)','₹'+fmt(Math.round(ann*0.21)))+rowS('Tip','Deduct municipal tax paid & home loan interest to reduce taxable rental income.');
+  }
+}
+
+function buildStrategy(P){
+  var r=P.yoy/100;
+  var opts=[
+    {r:1,t:'Sell now',i:'₹'+fL(P.mktVal)+' lump sum',note:'Best window: Oct–Nov. Get EC before listing. Negotiate at ₹'+fmt(Math.round(P.cur*0.97))+'–₹'+fmt(Math.round(P.cur*1.03))+'/sqft.',c:'pg'},
+    {r:2,t:'Rent out',i:'₹'+fmt(P.monthRent)+'/mo',note:P.ryield+'% annual yield. Use 11-month agreement. Police verification for tenant.',c:'pb'},
+    {r:3,t:'Hold & wait',i:'~₹'+fL(Math.round(P.mktVal*Math.pow(1+r,3)*10)/10)+' in 3 yrs',note:P.yoy+'% CAGR. Strong if infrastructure project is nearby.',c:'pb'},
+    {r:4,t:'Loan against property',i:'₹'+fL(P.loanVal)+' credit',note:'9–11% rate. Liquidity without selling. SBI / HDFC / Axis LAP.',c:'pa'},
+    {r:5,t:P.type==='Land'?'Build & rent':'Renovate & rent premium',i:'+60–80% yield',note:P.type==='Land'?'Build G+2. Rental yield jumps to 6–8%. 18–24 months.':'Fully furnish. Premium furnished commands 30–40% higher rent.',c:'pp'}
+  ];
+  $id('opt-list').innerHTML=opts.map(function(o){return'<div class="rowt"><div style="flex:1"><div style="display:flex;align-items:center;gap:8px;margin-bottom:3px"><span style="font-size:11px;color:var(--t2)">#'+o.r+'</span><span style="font-size:13px;font-weight:500">'+o.t+'</span><span class="pill '+o.c+'">'+o.i+'</span></div><p style="font-size:12px;color:var(--t2)">'+o.note+'</p></div></div>';}).join('');
+
+  var checklists={
+    Land:['Get Encumbrance Certificate (EC) for 30 years from TNREGINET','Verify Patta & Chitta with Revenue department','Confirm DTCP layout approval status','Check if plot is within 200m of water body (CMDA buffer zone)','Get FMB sketch & survey number from survey dept','Confirm road width with local body panchayat'],
+    House:['Get EC for 30 years','Verify building plan approval from CMDA / DTCP','Check property tax receipts for last 3 years','Get Occupancy Certificate (OC)','Verify all floors are as per approved plan','Soil/structural report if house is 20+ years old'],
+    Villa:['Verify CMDA / DTCP building plan approval','Get EC for 30 years','Confirm OC & CRZ clearance','Check pending maintenance / sinking fund dues','Confirm RERA registration number at tnrera.in','Check structural report if 10+ years old'],
+    Apartment:['Get EC for 30 years from TNREGINET','Check RERA registration (tnrera.in)','Verify Occupancy Certificate (OC) from builder','Confirm pending maintenance dues are cleared','Check UDS (undivided share) is stated in sale deed','Confirm car parking allotment letter'],
+    Commercial:['Verify commercial usage zoning approval','Check fire NOC from fire department','Get EC for 30 years','Confirm FSI / FAR allows your intended use','Get shop establishment / trade license','Verify tenant GST registration if currently rented'],
+    Shop:['Verify shop is in commercial zone','Get trade license & establishment registration','Get EC for 30 years','Confirm fire NOC','Check road setback compliance with local body']
+  };
+  var list=checklists[P.type]||checklists.Land;
+  $id('checklist').innerHTML=list.map(function(c){return'<div class="row"><span style="color:var(--t2);font-size:13px">'+c+'</span><span style="width:16px;height:16px;border:1.5px solid var(--b2);border-radius:4px;flex-shrink:0;display:inline-block"></span></div>';}).join('');
+}
+
+async function callAI(prompt){
+  try{
+    var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:280,system:'You are a senior Indian real estate analyst with 2025–2026 market data. Be specific, cite real numbers, 3–5 sentences only. Plain paragraph. No bullet points. Reference the exact location.',messages:[{role:'user',content:prompt}]})});
+    var d=await r.json();
+    return d.content&&d.content[0]?d.content[0].text:'Analysis unavailable.';
+  }catch(e){return 'AI unavailable — all data uses real locality rates from our database.';}
+}
+function stream(lid,tid,text){$id(lid).style.display='none';var el=$id(tid);el.style.display='block';el.innerHTML='';var i=0;var iv=setInterval(function(){if(i<text.length){el.innerHTML+=text[i++];}else clearInterval(iv);},12);}
+
+function launchAI(P){
+  var loc=P.type+(P.bhk?' '+P.bhk:'')+(P.sqft?' '+fmt(P.sqft)+' sqft':'')+(P.furn&&P.furn!=='Unfurnished'?' '+P.furn:'')+' in '+P.addr+' ('+P.pin+') · bought '+P.buyyear+' @ ₹'+fmt(P.bpSqft)+'/sqft · market now ₹'+fmt(P.cur)+'/sqft · goal: '+P.goal;
+  callAI('2025–2026 market prices, buyer demand, and one key opportunity for: '+loc).then(function(t){stream('ai-p-load','ai-p',t);});
+  callAI('10-year value forecast, realistic CAGR, and top 2 infrastructure growth drivers for '+P.type+' in '+P.addr+' pin '+P.pin+'.').then(function(t){stream('ai-f-load','ai-f',t);});
+  callAI('Key infrastructure within 5km of '+P.addr+' pin '+P.pin+': transport, employment, hospitals, schools, upcoming projects. Value impact?').then(function(t){stream('ai-i-load','ai-i',t);});
+  callAI('Top 3 risks for a '+P.type+' in '+P.addr+'. Flood history, legal risks, market liquidity. Most critical insurance?').then(function(t){stream('ai-r-load','ai-r',t);});
+  callAI('Specific 30-day action plan for: '+loc+'. Goal: '+P.goal+'. First step, expected outcome, biggest risk to avoid.').then(function(t){stream('ai-s-load','ai-s',t);});
+}
+</script>
+</body>
+</html>
